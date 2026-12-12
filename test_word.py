@@ -16,3 +16,17 @@ with sync_playwright() as pw:
  t.on('dialog',lambda d:d.accept());t.set_input_files('#file','./in.docx');t.wait_for_selector('text=Los costes',state='attached');t.wait_for_selector('mark')
  d=save('out');assert d.tables[0].cell(0,0).text=='Los costos';assert d.paragraphs[-1].text=='Los costes'
  t.locator('mark').first.click();t.click('#undo');assert save('undo').paragraphs[0].text.startswith('En el presente')
+ t.click('#reset')
+ sample='Cabe destacar que los 24 participantes no cambiaron (López, 2024).'
+ t.fill('#src','\n'.join([sample,sample,'Los ordenadores de la escuela.','«En el presente estudio','los costes son altos».','6. Referencias','Los costes']))
+ t.click('#run')
+ assert t.locator('aside').count()==1
+ t.fill('#query','Cabe destacar que')
+ t.press('#query','Enter')
+ assert t.inner_text('#hits')=='1 de 2 párrafos'
+ d=save('review')
+ assert len(d.paragraphs)==7
+ assert d.paragraphs[0].text=='Los 24 participantes no cambiaron (López, 2024).'
+ assert d.paragraphs[2].text=='Las computadoras de la escuela.'
+ assert d.paragraphs[4].text=='los costes son altos».'
+ assert d.paragraphs[6].text=='Los costes'

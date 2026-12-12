@@ -1,11 +1,11 @@
 <!doctype html><html lang="es-419"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>humanosIA · Español latinoamericano</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#202824;font:15px system-ui}header,footer,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer{padding:16px 5vw;background:#fbfaf6ef;backdrop-filter:blur(14px);position:sticky;top:0;border-bottom:1px solid #dadbd3;z-index:2}header b{font: bold 27px Georgia;letter-spacing:-1.5px;margin-right:auto}svg{vertical-align:middle}button{font:inherit;color:#175b4a;background:none;border:0;padding:10px 12px;cursor:pointer;border-radius:7px}button:hover{background:#e6eee7}button:disabled{opacity:.45;cursor:default}.primary{background:#164f40;color:white;padding:13px 20px}.primary:hover{background:#236854}main{margin:7vh auto;width:min(90%,810px);min-height:70vh}small{letter-spacing:1.7px;text-transform:uppercase;color:#78603d;font:bold 11px system-ui}h1{font:normal clamp(35px,5vw,56px) Georgia;letter-spacing:-1.6px;overflow-wrap:anywhere;margin:18px 0 24px}nav{border-block:1px solid #deded5;padding:6px 0;gap:3px}#msg{color:#56655e;margin-right:auto;font-size:14px}textarea,article{display:block;width:100%;font:21px/1.8 Georgia;color:inherit;border:none;background:none;padding:28px 0;outline:none;min-height:43vh;overflow-wrap:anywhere}textarea{resize:vertical}article p{white-space:pre-wrap;margin:0 0 18px}mark{background:#d8ecda;color:#154c3a;cursor:pointer;border-bottom:1px solid #41866a}mark.off{background:#f6e6d3;color:#794a29;border-color:#ad8055}footer{bottom:0;top:auto;border-top:1px solid #dadbd3;justify-content:space-between;color:#59635e;font-size:14px}dialog{width:min(92%,430px);border:0;padding:28px;background:#fbfaf6;color:inherit;border-radius:10px}dialog::backdrop{background:#19352e55}dialog input{width:100%;font:20px Georgia;padding:10px;margin:10px 0 22px} [hidden]{display:none!important}@media(max-width:640px){header,footer{gap:4px;padding:9px 3vw;font-size:13px}button,.primary{padding:10px}main{margin:32px auto}header b{font-size:24px}#msg{width:100%}article,textarea{font-size:18px}}
-</style>
+#search{margin:12px 0}#query{width:min(100%,390px);background:transparent;border:0;border-bottom:1px solid #acb6ae;padding:10px;font:15px system-ui}#hits,aside{font:14px/1.5 system-ui;color:#805226}aside{margin:-6px 0 22px;padding-left:12px;border-left:2px solid #bf915b}p.found{outline:2px solid #ba904c;outline-offset:5px;scroll-margin:150px}</style>
 <header><b><svg width="32" height="36" viewBox="0 0 36 40"><path fill="#19604c" d="M4 33Q3 6 34 2L26 17 15 21 24 21Q18 31 7 32L2 39Z"/><path stroke="#fbfaf6" d="M5 33L25 11"/></svg> humanosIA</b><input type=file id=file accept=".docx" hidden><button id=openDoc>↑ Abrir Word</button><button class=primary id=save disabled>Descargar .docx ↓</button></header>
 <main><small>Español latinoamericano · Edición académica</small><h1 id=title>Tu documento</h1>
 <nav><span id=msg role=status>Pega tu texto o arrastra un archivo .docx</span><button id=demo>Probar ejemplo</button><button id=toggle hidden>Ver original</button><button id=reset hidden>Nuevo</button></nav>
-<textarea id=src aria-label="Texto académico" placeholder="Escribe o pega aquí tu texto…"></textarea><article id=page hidden></article></main>
+<form hidden id=search><input id=query type=search aria-label="Buscar en el original" placeholder="Pega una frase señalada en el informe"><button>Localizar ↓</button><span id=hits role=status></span></form><textarea id=src aria-label="Texto académico" placeholder="Escribe o pega aquí tu texto…"></textarea><article id=page hidden></article></main>
 <footer><span id=count>0 palabras · Solo en este dispositivo</span><button class=primary id=run>Mejorar texto →</button></footer>
 <dialog id=dialog><form method=dialog><small>Expresión original</small><p id=before></p><label>Tu versión<input id=edit required></label><button type=button id=undo>Usar original</button><button class=primary>Aplicar</button><button formnovalidate value=cancel>Cancelar</button></form></dialog>
 <script>/*!
@@ -24,26 +24,74 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 const $=id=>document.getElementById(id),a=$('src'),page=$('page'),msg=$('msg'),dlg=$('dialog')
 const rules={
-'en el presente estudio':'en este estudio','en el presente trabajo':'en este trabajo','la presente investigación':'esta investigación','con el objetivo de':'para','con la finalidad de':'para','con el propósito de':'para','a fin de':'para','debido al hecho de que':'porque','en virtud de que':'dado que','a pesar del hecho de que':'aunque','en el caso de que':'si','en lo que respecta a':'respecto a','en relación con':'sobre','por consiguiente':'por tanto','de igual manera':'asimismo','en la actualidad':'hoy','un gran número de':'muchos','se llevó a cabo un análisis de':'se analizó el contenido de','se procedió a analizar':'se analizó','se procedió a realizar':'se realizó','llevar a cabo':'realizar','hacer uso de':'usar','poner de manifiesto':'mostrar','pone de manifiesto':'muestra','es de suma importancia':'es fundamental','resulta necesario':'es necesario','es importante destacar que':'cabe destacar que','de forma conjunta':'en conjunto','en numerosas ocasiones':'a menudo','de manera significativa':'significativamente','con anterioridad a':'antes de','con posterioridad a':'después de','en base a':'con base en','a nivel mundial':'en todo el mundo','en otras palabras':'es decir','por medio de':'mediante','en función de':'según','en torno a':'sobre','una vez finalizado':'tras finalizar','los resultados obtenidos indican':'los resultados indican'}
+'en el presente estudio':'en este estudio','en el presente trabajo':'en este trabajo','la presente investigación':'esta investigación','con el objetivo de':'para','con la finalidad de':'para','con el propósito de':'para','a fin de':'para','debido al hecho de que':'porque','en virtud de que':'dado que','en lo que respecta a':'respecto a','en relación con':'sobre','por consiguiente':'por tanto','de igual manera':'asimismo','en la actualidad':'hoy','un gran número de':'muchos','se llevó a cabo un análisis de':'se analizó el contenido de','se procedió a analizar':'se analizó','se procedió a realizar':'se realizó','llevar a cabo':'realizar','hacer uso de':'usar','poner de manifiesto':'mostrar','pone de manifiesto':'muestra','es de suma importancia':'es fundamental','resulta necesario':'es necesario','es importante destacar que':'cabe destacar que','de forma conjunta':'en conjunto','en numerosas ocasiones':'a menudo','de manera significativa':'significativamente','con anterioridad a':'antes de','con posterioridad a':'después de','en base a':'con base en','a nivel mundial':'en todo el mundo','en otras palabras':'es decir','por medio de':'mediante','en función de':'según','en torno a':'sobre','una vez finalizado':'tras finalizar','los resultados obtenidos indican':'los resultados indican'}
 delete rules['un gran número de']
 delete rules['se llevó a cabo un análisis de']
 
 Object.assign(rules,{
-'con el fin de':'para','en el marco del presente estudio':'en este estudio','el presente estudio':'este estudio','en el ámbito de la educación':'en educación','en la medida de lo posible':'en lo posible','cada uno de los estudiantes':'cada estudiante','a lo largo del año':'durante el año','al día de hoy':'hasta hoy','el hecho de que':'que','en un futuro próximo':'pronto','de manera previa':'previamente','en lo concerniente a':'respecto a','en lo referente a':'respecto a','en el transcurso de':'durante','en el momento en que':'cuando','toda vez que':'ya que','por esta razón':'por eso','de acuerdo con lo señalado por':'según','tal y como':'como','a través del uso de':'mediante','una gran cantidad de información':'mucha información','con el apoyo de':'con ayuda de','es posible observar que':'se observa que','resulta evidente que':'es evidente que','se llevó a cabo la evaluación de':'se evaluó','se realizó un análisis de los datos':'se analizaron los datos','se llevó a cabo una encuesta':'se realizó una encuesta','tomar en consideración':'considerar','dar a conocer':'difundir','dar inicio a':'iniciar','hoy en día':'actualmente','ordenadores':'computadoras','ordenador':'computadora','teléfonos móviles':'teléfonos celulares','teléfono móvil':'teléfono celular','costes':'costos','ficheros digitales':'archivos digitales','vídeos':'videos','vídeo':'video','periodo de tiempo':'periodo','período de tiempo':'período','volver a repetir':'repetir','prever con antelación':'prever','principal prioridad':'prioridad','consenso general':'consenso','los resultados obtenidos muestran':'los resultados muestran','los resultados obtenidos sugieren':'los resultados sugieren'})
+'con el fin de':'para','en el marco del presente estudio':'en este estudio','el presente estudio':'este estudio','en el ámbito de la educación':'en educación','en la medida de lo posible':'en lo posible','cada uno de los estudiantes':'cada estudiante','a lo largo del año':'durante el año','al día de hoy':'hasta hoy','en un futuro próximo':'pronto','de manera previa':'previamente','en lo concerniente a':'respecto a','en lo referente a':'respecto a','en el transcurso de':'durante','en el momento en que':'cuando','toda vez que':'ya que','por esta razón':'por eso','de acuerdo con lo señalado por':'según','tal y como':'como','a través del uso de':'mediante','una gran cantidad de información':'mucha información','con el apoyo de':'con ayuda de','es posible observar que':'se observa que','resulta evidente que':'es evidente que','se llevó a cabo la evaluación de':'se evaluó','se realizó un análisis de los datos':'se analizaron los datos','se llevó a cabo una encuesta':'se realizó una encuesta','tomar en consideración':'considerar','dar a conocer':'difundir','dar inicio a':'iniciar','hoy en día':'actualmente','ordenadores':'computadoras','ordenador':'computadora','teléfonos móviles':'teléfonos celulares','teléfono móvil':'teléfono celular','costes':'costos','ficheros digitales':'archivos digitales','vídeos':'videos','vídeo':'video','periodo de tiempo':'periodo','período de tiempo':'período','volver a repetir':'repetir','prever con antelación':'prever','principal prioridad':'prioridad','consenso general':'consenso','los resultados obtenidos muestran':'los resultados muestran','los resultados obtenidos sugieren':'los resultados sugieren'})
 for(let k of ['el hecho de que','se llevó a cabo la evaluación de','se procedió a analizar','se procedió a realizar','una vez finalizado','toda vez que'])delete rules[k]
-const re=new RegExp('«[^»]*»|“[^”]*”|"[^"]*"|\\([^)]*\\)|\\[[^\\]]*\\]|https?://\\S+|(?<!\\p{L})(?:'+Object.keys(rules).sort((a,b)=>b.length-a.length).join('|')+')(?!\\p{L})','giu')
+
+// Evitar sustituciones que alteren el grado de certeza o la concordancia.
+for(const key of ['es posible observar que','resulta evidente que','en función de','de igual manera','en relación con','cada uno de los estudiantes','ordenador','ordenadores','es importante destacar que','poner de manifiesto','una gran cantidad de información','dar a conocer'])delete rules[key]
+Object.assign(rules,{
+ 'los ordenadores':'las computadoras','el ordenador':'la computadora',
+ 'un ordenador':'una computadora','estos ordenadores':'estas computadoras',
+ 'con el propósito específico de':'específicamente para',
+ 'se procedió a la revisión de los datos':'se revisaron los datos',
+ 'se llevó a cabo la recolección de datos':'se recopilaron datos',
+ 'se realizó la aplicación del cuestionario':'se aplicó el cuestionario',
+ 'se llevó a cabo la comparación de los grupos':'se compararon los grupos',
+ 'por parte del comité se procedió a la revisión de':'el comité revisó',
+ 'en el momento actual':'actualmente','durante el transcurso de':'durante',
+ 'con el objeto de':'para',
+ 'en lo que se refiere a':'respecto a','con respecto al':'respecto al',
+ 'en un primer momento':'al principio','de forma simultánea':'al mismo tiempo',
+ 'con independencia de':'independientemente de',
+ 'en el período comprendido entre':'entre'
+})
+const simplify=/^(?:cabe (?:destacar|señalar|resaltar)|es (?:importante|necesario) (?:mencionar|señalar|destacar)|conviene señalar) que ([a-záéíóúñ]+)$/iu
+const intro=String.raw`(?:cabe (?:destacar|señalar|resaltar)|es (?:importante|necesario) (?:mencionar|señalar|destacar)|conviene señalar) que [a-záéíóúñ]+`
+const re=new RegExp(String.raw`«[^»]*»|“[^”]*”|"[^"]*"|‘[^’]*’|\([^)]*\)|\[[^\]]*\]|https?://\S+|(?<!\p{L})(?:`+intro+'|'+Object.keys(rules).sort((a,b)=>b.length-a.length).join('|')+String.raw`)(?!\p{L})`,'giu')
+const norm=s=>s.trim().toLocaleLowerCase('es').replace(/\s+/g,' ')
+function analyze(){
+ const seen=new Set()
+ let prev='',quote=''
+ for(const r of rows){
+  const key=norm(r.s),start=key.split(' ').slice(0,3).join(' ')
+  r.notes=[]
+  const open=!!quote
+  for(const ch of r.s.match(/[«»“”"‘’]/g)||[]){
+   if(quote===ch)quote=''
+   else if(!quote)quote=({'«':'»','“':'”','"':'"','‘':'’'})[ch]||''
+  }
+  r.protected=open||!!quote
+  if(!r.skip&&!r.protected&&key.length>45){
+   if(seen.has(key))r.notes.push('Este párrafo aparece antes. Verifica si necesitas repetirlo.')
+   else if(start===prev)r.notes.push('El párrafo anterior empieza igual. ¿La repetición ayuda a comparar las ideas?')
+   if(/^(por ello|por consiguiente|en consecuencia|por esta razón),? /i.test(key))r.notes.push('Comprueba que la evidencia respalde la relación de causa y efecto.')
+   if(/(?:^|[.!?] )esto (?:demuestra|evidencia|confirma) que/.test(key))r.notes.push('Aclara qué dato respalda esta conclusión.')
+   seen.add(key)
+  }
+  if(key)prev=start
+ }
+}
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',all=(n,k)=>Array.from(n.getElementsByTagNameNS(W,k))
 let zip,xml,rows=[],original=false,nameDoc='',selected,busy=false
 const value=r=>r.parts.map(x=>typeof x==='string'?x:x.v).join('')
 function count(){let s=page.hidden?a.value:rows.map(value).join(' ');$('count').textContent=(s.match(/\S+/g)||[]).length+' palabras · Edición local';$('save').disabled=!s.trim()||busy;$('run').disabled=!s.trim()||busy}
 function draw(){
+ lastQuery='';$('hits').textContent=''
+ $('search').hidden=false
  page.replaceChildren();let n=0
  for(let r of rows){let p=document.createElement('p')
  if(original)p.textContent=r.s
  else for(let x of r.parts){if(typeof x==='string'){p.append(x);continue}
  let m=document.createElement('mark');m.textContent=x.v;m.title=x.old;m.tabIndex=0;m.className=x.old===x.v?'off':'';if(x.old!==x.v)n++
  m.onclick=()=>{selected={x,m};$('before').textContent=x.old;$('edit').value=x.v;dlg.showModal()};m.onkeydown=e=>{if(e.key==='Enter')m.click()};p.append(m)}
- page.append(p)}
+ page.append(p)
+ if(!original&&r.notes.length){let note=document.createElement('aside');note.textContent=r.notes.join(' ');page.append(note)}
+ }
  msg.textContent=original?'Original · Vista de texto':n?n+' cambios · Selecciona una marca para editarla':'Sin cambios pendientes según las reglas de estilo'
  $('toggle').textContent=original?'Ver revisión':'Ver original';count()
 }
@@ -51,10 +99,20 @@ dlg.onclose=()=>{if(dlg.returnValue==='cancel')return;let {x}=selected;x.v=$('ed
 $('undo').onclick=()=>{$('edit').value=selected.x.old;dlg.close('undo')}
 $('toggle').onclick=()=>{original=!original;draw()}
 function review(){
+ analyze()
  let refs=false
  for(let r of rows){let pos=0;r.parts=[]
- if(/^\s*(referencias( bibliográficas)?|bibliografía)\s*:?\s*$/i.test(r.s))refs=true
- if(!refs&&!r.skip)for(let m of r.s.matchAll(re)){let old=m[0],v=rules[old.toLowerCase()];if(!v)continue
+ if(/^\s*(?:\d+(?:\.\d+)*[.)]?\s+)?(referencias( bibliográficas)?|bibliografía)\s*:?\s*$/i.test(r.s))refs=true
+ if(refs)r.notes=[]
+ if(!refs&&!r.skip&&!r.protected)for(let m of r.s.matchAll(re)){let old=m[0],v=rules[old.toLowerCase()]
+ const prefix=r.s.slice(0,m.index).trimEnd()
+ if(!v&&simplify.test(old)&&(!prefix||/[.!?]$/.test(prefix))) {
+  const word=old.match(simplify)[1]
+  v=word[0].toUpperCase()+word.slice(1)
+ }
+ if(!v)continue
+ if(/ordenador/i.test(old)&&!/^\s*(?:[.,;:!?]|$|(?:que|de|del|para|con|en|y|o|se|por)\b)/i.test(r.s.slice(m.index+old.length)))continue
+ if(old===old.toUpperCase())v=v.toUpperCase()
  if(old[0]===old[0].toUpperCase())v=v[0].toUpperCase()+v.slice(1)
  r.parts.push(r.s.slice(pos,m.index),{old,v,i:m.index});pos=m.index+old.length}
  r.parts.push(r.s.slice(pos))}
@@ -64,7 +122,7 @@ a.oninput=count
 $('run').onclick=()=>{rows=a.value.split('\n').map(s=>({s}));review()}
 $('demo').onclick=()=>{if(a.value&&!confirm('¿Sustituir el texto?'))return;a.value='En el presente estudio, se realizó un análisis de los datos con el objetivo de identificar diferencias entre los grupos.\n\nLos resultados obtenidos sugieren que el acceso a ordenadores y teléfonos móviles varía según la región (Pérez, 2024).';count()}
 const replaceOK=()=>!a.value&&!rows.length||confirm('¿Cerrar el documento actual sin guardar?')
-$('reset').onclick=()=>{if(replaceOK()){a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Pega tu texto o arrastra un archivo .docx';count()}}
+$('reset').onclick=()=>{if(replaceOK()){$('search').hidden=true;$('query').value='';$('hits').textContent='';a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Pega tu texto o arrastra un archivo .docx';count()}}
 $('openDoc').onclick=()=>$('file').click()
 $('file').onchange=e=>{loadDoc(e.target.files[0]);e.target.value=''}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();loadDoc(e.dataTransfer.files[0])}
@@ -111,6 +169,20 @@ async function save(){
  z.file('word/document.xml','<w:document xmlns:w="'+W+'"><w:body>'+lines.map(s=>'<w:p><w:pPr><w:spacing w:after="160" w:line="360"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/><w:lang w:val="es-MX"/></w:rPr><w:t xml:space="preserve">'+escapeXML(s)+'</w:t></w:r></w:p>').join('')+'<w:sectPr/></w:body></w:document>')}
  let link=document.createElement('a');link.href=URL.createObjectURL(await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));link.download=(nameDoc||'humanosIA')+'-revisado.docx';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }catch{msg.textContent='No se pudo crear el archivo Word.'}finally{busy=false;count()}
+}
+
+let lastQuery='',cursor=-1
+$('search').onsubmit=e=>{
+ e.preventDefault()
+ const q=norm($('query').value),hits=[]
+ const paragraphs=page.querySelectorAll('p')
+ for(let i=0;i<rows.length;i++){
+  paragraphs[i].classList.remove('found')
+  if(q&&norm(rows[i].s).includes(q))hits.push(i)
+ }
+ cursor=q===lastQuery?(cursor+1)%Math.max(1,hits.length):0;lastQuery=q
+ $('hits').textContent=!q?'':hits.length?(cursor+1)+' de '+hits.length+' párrafos':'Sin coincidencias en el original'
+ if(hits.length){let p=paragraphs[hits[cursor]];p.classList.add('found');p.scrollIntoView({block:'center'})}
 }
 $('save').onclick=save;count()
 </script></html>
