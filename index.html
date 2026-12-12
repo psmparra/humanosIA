@@ -1,12 +1,91 @@
-<!doctype html><html lang="es-419"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>humanosIA · Español latinoamericano</title>
+<!doctype html><html class="dark" lang="es-419"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>humanosIA · Español latinoamericano</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#202824;font:15px system-ui}header,footer,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer{padding:16px 5vw;background:#fbfaf6ef;backdrop-filter:blur(14px);position:sticky;top:0;border-bottom:1px solid #dadbd3;z-index:2}header b{font: bold 27px Georgia;letter-spacing:-1.5px;margin-right:auto}svg{vertical-align:middle}button{font:inherit;color:#175b4a;background:none;border:0;padding:10px 12px;cursor:pointer;border-radius:7px}button:hover{background:#e6eee7}button:disabled{opacity:.45;cursor:default}.primary{background:#164f40;color:white;padding:13px 20px}.primary:hover{background:#236854}main{margin:7vh auto;width:min(90%,810px);min-height:70vh}small{letter-spacing:1.7px;text-transform:uppercase;color:#78603d;font:bold 11px system-ui}h1{font:normal clamp(35px,5vw,56px) Georgia;letter-spacing:-1.6px;overflow-wrap:anywhere;margin:18px 0 24px}nav{border-block:1px solid #deded5;padding:6px 0;gap:3px}#msg{color:#56655e;margin-right:auto;font-size:14px}textarea,article{display:block;width:100%;font:21px/1.8 Georgia;color:inherit;border:none;background:none;padding:28px 0;outline:none;min-height:43vh;overflow-wrap:anywhere}textarea{resize:vertical}article p{white-space:pre-wrap;margin:0 0 18px}mark{background:#d8ecda;color:#154c3a;cursor:pointer;border-bottom:1px solid #41866a}mark.off{background:#f6e6d3;color:#794a29;border-color:#ad8055}footer{bottom:0;top:auto;border-top:1px solid #dadbd3;justify-content:space-between;color:#59635e;font-size:14px}dialog{width:min(92%,430px);border:0;padding:28px;background:#fbfaf6;color:inherit;border-radius:10px}dialog::backdrop{background:#19352e55}dialog input{width:100%;font:20px Georgia;padding:10px;margin:10px 0 22px} [hidden]{display:none!important}@media(max-width:640px){header,footer{gap:4px;padding:9px 3vw;font-size:13px}button,.primary{padding:10px}main{margin:32px auto}header b{font-size:24px}#msg{width:100%}article,textarea{font-size:18px}}
-#search{margin:12px 0}#query{width:min(100%,390px);background:transparent;border:0;border-bottom:1px solid #acb6ae;padding:10px;font:15px system-ui}#hits,aside{font:14px/1.5 system-ui;color:#805226}aside{margin:-6px 0 22px;padding-left:12px;border-left:2px solid #bf915b}p.found{outline:2px solid #ba904c;outline-offset:5px;scroll-margin:150px}#edit{min-height:110px;font:17px/1.5 Georgia;border:1px solid #aaa;padding:8px;margin-bottom:10px}dialog{width:min(92%,600px);max-height:85vh;overflow:auto}</style>
-<header><b><svg width="32" height="36" viewBox="0 0 36 40"><path fill="#19604c" d="M4 33Q3 6 34 2L26 17 15 21 24 21Q18 31 7 32L2 39Z"/><path stroke="#fbfaf6" d="M5 33L25 11"/></svg> humanosIA</b><input type=file id=file accept=".docx" hidden><button id=openDoc>↑ Abrir Word</button><button class=primary id=save disabled>Descargar .docx ↓</button></header>
-<main><small>Español latinoamericano · Edición académica</small><h1 id=title>Tu documento</h1>
-<nav><span id=msg role=status>Pega tu texto o arrastra un archivo .docx</span><button id=demo>Probar ejemplo</button><button id=listen hidden>Escuchar</button><button id=toggle hidden>Ver original</button><button id=reset hidden>Nuevo</button></nav>
-<form hidden id=search><input id=query type=search aria-label="Buscar en el original" placeholder="Pega una frase señalada en el informe"><button>Localizar ↓</button><span id=hits role=status></span></form><textarea id=src aria-label="Texto académico" placeholder="Escribe o pega aquí tu texto…"></textarea><article id=page hidden></article></main>
-<footer><span id=count>0 palabras · Solo en este dispositivo</span><button class=primary id=run>Mejorar texto →</button></footer>
+:root{--paper:#faf7ef;--ink:#141414;--muted:#57544e;--line:#dcd6c9;--accent:#79570f;--wash:#f1e8d2;--highlight:#f5dfa0;--hint:#624612;--width:min(90%,900px)}
+.dark{color-scheme:dark;--paper:#0e0e0f;--ink:#f7f4ec;--muted:#bcb9b0;--line:#343332;--accent:#e9c16d;--wash:#30291c;--highlight:#59431d;--hint:#f4dca4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui;display:flex;flex-direction:column;min-height:100dvh}
+header,footer,nav,#search{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{background:var(--paper);position:sticky;z-index:2}
+header{padding:16px 5vw;top:0;border-bottom:1px solid var(--line)}
+b{display:flex;align-items:center;font:bold 28px system-ui,sans-serif;letter-spacing:-1.35px;margin-right:auto}
+b svg{margin-right:8px}b svg,i{color:var(--accent)}i{font-style:normal}
+button,.local{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button{min-height:44px;font:600 14px system-ui;cursor:pointer;color:var(--accent);background:none;border:none;border-radius:8px;padding:0 14px}
+button:hover:not(:disabled){background:var(--wash)}
+button:disabled{cursor:default}
+#theme,#openDoc{color:var(--ink)}#theme{width:44px;padding:0}
+#openDoc{border:1px solid var(--line)}
+#save{background:var(--ink);color:var(--paper)}
+#save:disabled{color:var(--muted);background:var(--line)}
+.primary{background:var(--accent);color:var(--paper);padding:0 22px;min-height:49px}
+#save:hover:not(:disabled),.primary:hover:not(:disabled){background:var(--hint);color:var(--paper)}
+.primary:disabled{opacity:.82}
+main,footer{width:var(--width);margin:auto}
+main{flex:1;display:flex;flex-direction:column}
+.cover{position:relative;padding:clamp(38px,7vh,78px) 0 30px}
+.wave{width:34%;height:auto;position:absolute;bottom:22px;right:0;fill:none;stroke:var(--accent);stroke-width:.84;pointer-events:none}
+small{display:flex;gap:12px;align-items:center;text-transform:uppercase;letter-spacing:2px;font:700 11px system-ui;color:var(--accent)}
+small:before{content:"";width:30px;height:2px;background:currentColor}
+h1{margin:12px 0 0;max-width:65%;font:550 clamp(36px,4.4vw,60px)/1.08 system-ui,sans-serif;letter-spacing:-.05em;overflow-wrap:anywhere}
+nav{padding:7px 0;border-block:1px solid var(--line)}
+#msg{color:var(--muted);margin-right:auto;font-size:14px}
+#demo{padding-right:6px}
+textarea,article{width:100%;background:transparent;color:inherit;font:19px/1.75 system-ui,sans-serif;border:0;overflow-wrap:anywhere}
+#src{padding:0;margin:30px 0;min-height:220px;flex:1;line-height:42px;background:repeating-linear-gradient(transparent 0 41px,color-mix(in srgb,var(--line) 52%,transparent) 41px 42px);resize:vertical}
+::placeholder{opacity:1;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#src:focus{outline:0;box-shadow:-12px 0 0 -10px var(--accent);caret-color:var(--accent)}
+article{margin:10px auto 50px;max-width:740px}
+article p{white-space:pre-wrap;margin:0 0 22px;scroll-margin:125px}
+mark{color:inherit;background:var(--highlight);cursor:pointer;border-bottom:1px solid var(--accent)}
+mark.off{background:var(--wash);border-bottom:1px dashed var(--muted)}
+#search{padding:16px 0}#query{min-width:0;flex:1;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:16px system-ui}
+aside,#hits{font:14px/1.6 system-ui;color:var(--hint)}
+aside{border-left:2px solid var(--accent);padding-left:14px;margin:-5px 0 30px}
+.found{outline:2px solid var(--accent);outline-offset:5px}
+footer{bottom:0;border-top:1px solid var(--line);padding:18px 0 24px;color:var(--muted);font-size:13px;gap:20px}
+#count{font-weight:600;color:var(--ink)}.language{border-left:1px solid var(--line);padding-left:20px}.local{margin-left:auto;gap:5px}.local svg{width:16px}
+dialog{width:min(92%,600px);max-height:85dvh;overflow:auto;overflow-wrap:anywhere;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:12px;padding:28px}
+dialog::backdrop{background:#17161280}
+#edit{display:block;border:1px solid var(--line);margin:8px 0 18px;padding:12px;font-size:18px}
+@media(max-width:740px){
+header{padding:10px 4%;gap:8px}b{font-size:22px}b svg{width:25px;margin-right:4px}
+button{font-size:13px;padding:0 9px;gap:6px}
+#save,#openDoc{flex:1;white-space:nowrap}
+#msg{width:100%}nav{gap:4px;padding:12px 0 3px}
+#demo{padding-left:0}.cover{padding:34px 0 24px}
+footer{gap:8px;justify-content:space-between;padding:12px 0}
+.language{display:none}.local{margin:0}#run{padding:0 12px}
+article,#src{font-size:17px}#src{margin:18px 0}
+article p{scroll-margin:155px}dialog{padding:18px}
+}
+@media(max-width:540px){
+#theme{margin-right:0}b{width:calc(100% - 54px)}
+.wave{width:30%;bottom:28px}h1{font-size:clamp(23px,6.9vw,36px);max-width:70%}
+footer:has(#run:not([hidden])) .local{display:none}
+#hits{max-width:100%}#search{gap:4px}
+}
+
+.dark .wave{stroke:url(#metal);stroke-width:1}
+.dark header,.dark footer{background:#0e0e0f}
+.dark #save:disabled{background:#232325;color:#bab7ae}
+.dark #save:not(:disabled),.dark .primary{background:linear-gradient(112deg,#d9ac53,#f7d88e 55%,#e1b75e);color:#14110b}
+.dark .primary:disabled{background:#a98b50;opacity:1}
+.dark #save:hover:not(:disabled),.dark .primary:hover:not(:disabled){background:#ffe8ad}
+.dark #theme svg{display:none}
+.dark #theme:after{content:"";width:20px;height:20px;background:radial-gradient(circle,#e8c479 0 4px,transparent 5px 7px,#e8c479 8px 9px,transparent 10px)}
+:focus-visible,p.found{outline-color:#3759a1}
+.dark :focus-visible,.dark p.found{outline-color:#a3bff8}
+.dark ::selection{color:#fff;background:#304775}
+#src:focus{box-shadow:none;border-left:2px solid var(--accent);padding-left:12px}
+#query{width:100%}
+@media(max-width:740px){nav{gap:8px}#msg{font-size:13px}}
+</style>
+<header><b><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M2 29 12 5h6L8 29zm10 0L22 5h6L18 29zm10 0 7-17 4 17z"/></svg>humanos<i>IA</i></b><button id=theme aria-pressed=true aria-label="Cambiar tema" title="Activar tema claro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg></button><input type=file id=file accept=".docx" hidden><button id=openDoc><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V5h7l2 2h9v3M2 10h20l-3 10H5Z"/></svg>Abrir Word</button><button id=save disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Descargar .docx</button></header>
+<main><div class=cover><svg class="wave" aria-hidden="true" viewBox="0 0 340 110"><defs><linearGradient id="metal"><stop stop-color="#a67a30"/><stop offset=".3" stop-color="#ffdf90"/><stop offset=".55" stop-color="#bd8c3d"/><stop offset=".85" stop-color="#ffe9b1"/><stop offset="1" stop-color="#b58533"/></linearGradient></defs><path d="M0 82 C95 105 94 -46 169 33 S267 126 340 18"/><path d="M0 80 C95 100 94 -41 169 36 S267 120 340 21"/><path d="M0 78 C95 95 94 -36 169 39 S267 114 340 24"/><path d="M0 76 C95 90 94 -31 169 42 S267 108 340 27"/><path d="M0 74 C95 85 94 -26 169 45 S267 102 340 30"/><path d="M0 72 C95 80 94 -21 169 48 S267 96 340 33"/><path d="M0 70 C95 75 94 -16 169 51 S267 90 340 36"/><path d="M0 68 C95 70 94 -11 169 54 S267 84 340 39"/><path d="M0 66 C95 65 94 -6 169 57 S267 78 340 42"/><path d="M0 64 C95 60 94 -1 169 60 S267 72 340 45"/><path d="M0 62 C95 55 94 4 169 63 S267 66 340 48"/><path d="M0 60 C95 50 94 9 169 66 S267 60 340 51"/><path d="M0 58 C95 45 94 14 169 69 S267 54 340 54"/><path d="M0 56 C95 40 94 19 169 72 S267 48 340 57"/><path d="M0 54 C95 35 94 24 169 75 S267 42 340 60"/><path d="M0 52 C95 30 94 29 169 78 S267 36 340 63"/><path d="M0 50 C95 25 94 34 169 81 S267 30 340 66"/><path d="M0 48 C95 20 94 39 169 84 S267 24 340 69"/></svg><small>Editor académico</small><h1 id=title>Tu documento</h1></div>
+<nav><span id=msg role=status>Arrastra un archivo .docx o escribe aquí</span><button id=demo><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h4"/></svg>Probar ejemplo</button><button id=listen hidden>Escuchar</button><button id=toggle hidden>Ver original</button><button id=reset hidden>Nuevo</button></nav>
+<form hidden id=search><input id=query type=search aria-label="Buscar en el original" placeholder="Buscar frase"><button>Localizar ↓</button><span id=hits role=status></span></form><textarea id=src aria-label="Texto académico" placeholder="Pega tu texto para empezar…"></textarea><article id=page hidden></article></main>
+<footer><span id=count>0 palabras</span><span class=language>Español latinoamericano</span><span class=local title="El documento se procesa en este dispositivo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3"/></svg>Edición local</span><button class=primary id=run>Mejorar texto <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></footer>
 <dialog id=dialog><form method=dialog><small>Texto original</small><p id=before></p><label>Tu versión<textarea id=edit rows=4 required></textarea></label><button type=button id=undo>Usar original</button><button class=primary value=apply>Aplicar</button><button formnovalidate value=cancel>Cancelar</button></form></dialog>
 <script>/*!
 
@@ -137,7 +216,7 @@ function analyze(){
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',all=(n,k)=>Array.from(n.getElementsByTagNameNS(W,k))
 let zip,xml,rows=[],original=false,nameDoc='',selected,busy=false
 const value=r=>r.parts.map(x=>typeof x==='string'?x:x.v).join('')
-function count(){let s=page.hidden?a.value:rows.map(value).join(' ');$('count').textContent=(s.match(/\S+/g)||[]).length+' palabras · Edición local';$('save').disabled=!s.trim()||busy;$('run').disabled=!s.trim()||busy}
+function count(){let s=page.hidden?a.value:rows.map(value).join(' ');$('count').textContent=(s.match(/\S+/g)||[]).length+' palabras';$('save').disabled=!s.trim()||busy;$('run').disabled=!s.trim()||busy}
 function draw(){
  silence()
  $('listen').hidden=false
@@ -147,8 +226,8 @@ function draw(){
  for(let r of rows){let p=document.createElement('p')
  if(original)p.textContent=r.s
  else for(let x of r.parts){if(typeof x==='string'){p.append(x);continue}
- let m=document.createElement('mark');m.textContent=x.v;m.title=x.old;m.tabIndex=0;m.className=x.old===x.v?'off':'';if(x.old!==x.v)n++
- m.onclick=()=>{silence();selected={x,m};$('before').textContent=x.old;$('edit').value=x.v;dlg.returnValue='cancel';dlg.showModal()};m.onkeydown=e=>{if(e.key==='Enter')m.click()};p.append(m)}
+ let m=document.createElement('mark');m.textContent=x.v;m.title=x.old;m.tabIndex=0;m.setAttribute('role','button');m.className=x.old===x.v?'off':'';if(x.old!==x.v)n++
+ m.onclick=()=>{silence();selected={x,m};$('before').textContent=x.old;$('edit').value=x.v;dlg.returnValue='cancel';dlg.showModal()};m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();m.click()}};p.append(m)}
  page.append(p)
  if(!original&&!r.locked){
   const hints=[...r.notes,...rhythm(value(r))]
@@ -196,7 +275,7 @@ a.oninput=count
 $('run').onclick=()=>{rows=a.value.split('\n').map(s=>({s}));review()}
 $('demo').onclick=()=>{if(a.value&&!confirm('¿Sustituir el texto?'))return;a.value='En el presente estudio, se realizó un análisis de los datos con el objetivo de identificar diferencias entre los grupos.\n\nLos resultados obtenidos sugieren que el acceso a ordenadores y teléfonos móviles varía según la región (Pérez, 2024).';count()}
 const replaceOK=()=>!a.value&&!rows.length||confirm('¿Cerrar el documento actual sin guardar?')
-$('reset').onclick=()=>{if(replaceOK()){silence();$('listen').hidden=true;$('search').hidden=true;$('query').value='';$('hits').textContent='';a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Pega tu texto o arrastra un archivo .docx';count()}}
+$('reset').onclick=()=>{if(replaceOK()){silence();$('listen').hidden=true;$('search').hidden=true;$('query').value='';$('hits').textContent='';a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Arrastra un archivo .docx o escribe aquí';count()}}
 $('openDoc').onclick=()=>$('file').click()
 $('file').onchange=e=>{loadDoc(e.target.files[0]);e.target.value=''}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();loadDoc(e.dataTransfer.files[0])}
@@ -257,6 +336,11 @@ $('search').onsubmit=e=>{
  cursor=q===lastQuery?(cursor+1)%Math.max(1,hits.length):0;lastQuery=q
  $('hits').textContent=!q?'':hits.length?(cursor+1)+' de '+hits.length+' párrafos':'Sin coincidencias en el original'
  if(hits.length){let p=paragraphs[hits[cursor]];p.classList.add('found');p.scrollIntoView({block:'center'})}
+}
+$('theme').onclick=()=>{
+ const dark=document.documentElement.classList.toggle('dark')
+ $('theme').setAttribute('aria-pressed',String(dark))
+ $('theme').title=dark?'Activar tema claro':'Activar tema oscuro'
 }
 $('save').onclick=save;count()
 </script></html>
