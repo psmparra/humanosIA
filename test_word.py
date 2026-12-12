@@ -30,3 +30,25 @@ with sync_playwright() as pw:
  assert d.paragraphs[2].text=='Las computadoras de la escuela.'
  assert d.paragraphs[4].text=='los costes son altos».'
  assert d.paragraphs[6].text=='Los costes'
+ t.click('#reset')
+ t.fill('#src','El equipo hizo pruebas. El equipo revisó datos. El equipo buscó mejorar la eficacia.\n«Mejorar la eficacia» es el título.\nPara efectuar el cálculo de la media se usaron 24 registros.')
+ t.click('#run')
+ assert t.locator('aside').count()==1
+ assert 'Tres oraciones' in t.inner_text('aside')
+ assert 'eficacia' in t.inner_text('aside')
+ t.click('aside button')
+ t.fill('#edit','El equipo revisó los datos.')
+ t.click('#dialog button.primary')
+ t.locator('aside').wait_for(state='detached')
+ d=save('ritmo')
+ assert d.paragraphs[0].text=='El equipo revisó los datos.'
+ assert d.paragraphs[2].text=='Para calcular la media se usaron 24 registros.'
+ assert t.evaluate("rhythm('palabra '.repeat(40))[0].includes('40')")
+ t.evaluate("""() => {
+ window.speechSynthesis.getVoices=()=>[{lang:'es-MX',localService:true}]
+ window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}
+ window.speechSynthesis.speak=u=>window.spoken=u.text
+ }""")
+ t.click('#listen')
+ assert t.evaluate('window.spoken')=='El equipo revisó los datos.'
+ t.click('#listen')

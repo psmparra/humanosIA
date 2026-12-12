@@ -27,3 +27,11 @@ Después de revisar el documento, pega una frase de un párrafo del informe en e
 Las notas de lectura señalan párrafos repetidos, aperturas consecutivas similares y algunas afirmaciones que conviene contrastar con las fuentes. Solo aparecen en pantalla. Las reglas también reconocen ciertos preámbulos y omiten citas entre comillas que abarcan varios párrafos. Una comilla sin cerrar puede dejar el resto del texto sin revisar.
 
 La aplicación no se conecta a Turnitin ni a Compilatio. Un informe de similitud y una estimación de escritura con IA miden cosas distintas. Sin mediciones comparables del mismo servicio no se puede afirmar que un indicador haya disminuido.
+
+## Ritmo y precisión
+
+En la revisión, **Escuchar** comienza desde la coincidencia localizada o el primer párrafo visible y continúa hasta que pulses **Detener**. Requiere una voz que el navegador identifique como local y en español. Se da preferencia a voces latinoamericanas.
+
+Las notas sugieren revisar oraciones de unas 36 palabras o más, tres inicios iguales seguidos, cuatro oraciones de extensión similar y algunas expresiones vagas. Son orientaciones de lectura. Una repetición puede ser intencional y un término técnico puede ser preciso en su contexto.
+
+**Editar párrafo** aparece junto a las notas en texto pegado y en párrafos simples de Word con un único nodo de texto. Al aplicar una edición manual, el párrafo queda marcado como un solo cambio. Comprueba los datos y las citas antes de exportar. Las notas no se incluyen en el archivo descargado.

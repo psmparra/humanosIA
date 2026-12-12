@@ -1,13 +1,13 @@
 <!doctype html><html lang="es-419"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>humanosIA · Español latinoamericano</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#202824;font:15px system-ui}header,footer,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer{padding:16px 5vw;background:#fbfaf6ef;backdrop-filter:blur(14px);position:sticky;top:0;border-bottom:1px solid #dadbd3;z-index:2}header b{font: bold 27px Georgia;letter-spacing:-1.5px;margin-right:auto}svg{vertical-align:middle}button{font:inherit;color:#175b4a;background:none;border:0;padding:10px 12px;cursor:pointer;border-radius:7px}button:hover{background:#e6eee7}button:disabled{opacity:.45;cursor:default}.primary{background:#164f40;color:white;padding:13px 20px}.primary:hover{background:#236854}main{margin:7vh auto;width:min(90%,810px);min-height:70vh}small{letter-spacing:1.7px;text-transform:uppercase;color:#78603d;font:bold 11px system-ui}h1{font:normal clamp(35px,5vw,56px) Georgia;letter-spacing:-1.6px;overflow-wrap:anywhere;margin:18px 0 24px}nav{border-block:1px solid #deded5;padding:6px 0;gap:3px}#msg{color:#56655e;margin-right:auto;font-size:14px}textarea,article{display:block;width:100%;font:21px/1.8 Georgia;color:inherit;border:none;background:none;padding:28px 0;outline:none;min-height:43vh;overflow-wrap:anywhere}textarea{resize:vertical}article p{white-space:pre-wrap;margin:0 0 18px}mark{background:#d8ecda;color:#154c3a;cursor:pointer;border-bottom:1px solid #41866a}mark.off{background:#f6e6d3;color:#794a29;border-color:#ad8055}footer{bottom:0;top:auto;border-top:1px solid #dadbd3;justify-content:space-between;color:#59635e;font-size:14px}dialog{width:min(92%,430px);border:0;padding:28px;background:#fbfaf6;color:inherit;border-radius:10px}dialog::backdrop{background:#19352e55}dialog input{width:100%;font:20px Georgia;padding:10px;margin:10px 0 22px} [hidden]{display:none!important}@media(max-width:640px){header,footer{gap:4px;padding:9px 3vw;font-size:13px}button,.primary{padding:10px}main{margin:32px auto}header b{font-size:24px}#msg{width:100%}article,textarea{font-size:18px}}
-#search{margin:12px 0}#query{width:min(100%,390px);background:transparent;border:0;border-bottom:1px solid #acb6ae;padding:10px;font:15px system-ui}#hits,aside{font:14px/1.5 system-ui;color:#805226}aside{margin:-6px 0 22px;padding-left:12px;border-left:2px solid #bf915b}p.found{outline:2px solid #ba904c;outline-offset:5px;scroll-margin:150px}</style>
+#search{margin:12px 0}#query{width:min(100%,390px);background:transparent;border:0;border-bottom:1px solid #acb6ae;padding:10px;font:15px system-ui}#hits,aside{font:14px/1.5 system-ui;color:#805226}aside{margin:-6px 0 22px;padding-left:12px;border-left:2px solid #bf915b}p.found{outline:2px solid #ba904c;outline-offset:5px;scroll-margin:150px}#edit{min-height:110px;font:17px/1.5 Georgia;border:1px solid #aaa;padding:8px;margin-bottom:10px}dialog{width:min(92%,600px);max-height:85vh;overflow:auto}</style>
 <header><b><svg width="32" height="36" viewBox="0 0 36 40"><path fill="#19604c" d="M4 33Q3 6 34 2L26 17 15 21 24 21Q18 31 7 32L2 39Z"/><path stroke="#fbfaf6" d="M5 33L25 11"/></svg> humanosIA</b><input type=file id=file accept=".docx" hidden><button id=openDoc>↑ Abrir Word</button><button class=primary id=save disabled>Descargar .docx ↓</button></header>
 <main><small>Español latinoamericano · Edición académica</small><h1 id=title>Tu documento</h1>
-<nav><span id=msg role=status>Pega tu texto o arrastra un archivo .docx</span><button id=demo>Probar ejemplo</button><button id=toggle hidden>Ver original</button><button id=reset hidden>Nuevo</button></nav>
+<nav><span id=msg role=status>Pega tu texto o arrastra un archivo .docx</span><button id=demo>Probar ejemplo</button><button id=listen hidden>Escuchar</button><button id=toggle hidden>Ver original</button><button id=reset hidden>Nuevo</button></nav>
 <form hidden id=search><input id=query type=search aria-label="Buscar en el original" placeholder="Pega una frase señalada en el informe"><button>Localizar ↓</button><span id=hits role=status></span></form><textarea id=src aria-label="Texto académico" placeholder="Escribe o pega aquí tu texto…"></textarea><article id=page hidden></article></main>
 <footer><span id=count>0 palabras · Solo en este dispositivo</span><button class=primary id=run>Mejorar texto →</button></footer>
-<dialog id=dialog><form method=dialog><small>Expresión original</small><p id=before></p><label>Tu versión<input id=edit required></label><button type=button id=undo>Usar original</button><button class=primary>Aplicar</button><button formnovalidate value=cancel>Cancelar</button></form></dialog>
+<dialog id=dialog><form method=dialog><small>Texto original</small><p id=before></p><label>Tu versión<textarea id=edit rows=4 required></textarea></label><button type=button id=undo>Usar original</button><button class=primary value=apply>Aplicar</button><button formnovalidate value=cancel>Cancelar</button></form></dialog>
 <script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -50,6 +50,64 @@ Object.assign(rules,{
  'con independencia de':'independientemente de',
  'en el período comprendido entre':'entre'
 })
+Object.assign(rules,{
+ 'con la finalidad de poder':'para poder','en un gran número de ocasiones':'en muchas ocasiones',
+ 'en este preciso momento':'ahora','en el transcurso del año':'durante el año',
+ 'llevar a cabo la revisión de':'revisar',
+ 'llevar a cabo la recopilación de':'recopilar','hacer una descripción de':'describir',
+ 'proceder a la identificación de':'identificar','efectuar el cálculo de':'calcular',
+ 'hacer uso del':'usar el','utilizar':'usar','en el día de hoy':'hoy',
+ 'a lo largo de todo el proceso':'durante todo el proceso'
+})
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('es',{granularity:'sentence'}):null
+function sentences(text){
+ return segmenter?Array.from(segmenter.segment(text),x=>x.segment):text.split(/(?<=[.!?])\s+/)
+}
+function rhythm(text){
+ const body=text.replace(/«[^»]*»|“[^”]*”|"[^"]*"|‘[^’]*’|\([^)]*\)|\[[^\]]*\]|https?:\/\/\S+/gu,' ')
+ const phrases=sentences(body).map(s=>norm(s).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length)
+ const notes=[]
+ const lengths=phrases.map(w=>w.length)
+ const longest=lengths.reduce((max,n)=>Math.max(max,n),0)
+ if(longest>=36)notes.push('Una oración tiene unas '+longest+' palabras. Revisa si puedes separar dos ideas sin perder su relación.')
+ const openings=phrases.map(w=>w.slice(0,2).join(' '))
+ const repeated=openings.find((x,i)=>i>=2&&x===openings[i-1]&&x===openings[i-2])
+ if(repeated)notes.push('Tres oraciones seguidas empiezan con «'+repeated+'». Comprueba si buscas ese paralelismo.')
+ else if(lengths.some((n,i)=>i>=3&&n>=8&&lengths.slice(i-3,i+1).every(m=>Math.abs(m-n)<=1)))notes.push('Cuatro oraciones tienen una extensión similar. Escucha cómo fluye el párrafo.')
+ const vague=body.match(/(?:mejorar la eficacia|impulsar la innovación|el mundo cambiante de hoy|un impacto positivo|diversos estudios (?:indican|demuestran|sugieren)|juega un papel fundamental)/iu)
+ if(vague)notes.push('Revisa «'+vague[0]+'». ¿Qué dato, acción o fuente puedes precisar?')
+ return notes
+}
+let reading=null
+function silence(){
+ if(reading){reading=null;window.speechSynthesis.cancel()}
+ $('listen').textContent='Escuchar'
+}
+$('listen').onclick=()=>{
+ if(reading)return silence()
+ const synth=window.speechSynthesis
+ const voices=synth?.getVoices().filter(v=>v.localService&&/^es([-_]|$)/i.test(v.lang))||[]
+ const voice=voices.find(v=>/^es[-_](MX|CO|AR|CL|PE|US|419)/i.test(v.lang))||voices[0]
+ if(!voice){msg.textContent='No hay una voz local disponible. Instala una voz en español en el dispositivo y vuelve a intentar.';return}
+ const paragraphs=[...page.querySelectorAll('p')]
+ let i=paragraphs.findIndex(p=>p.classList.contains('found'))
+ if(i<0)i=Math.max(0,paragraphs.findIndex(p=>p.getBoundingClientRect().bottom>90))
+ const token=reading={}
+ $('listen').textContent='Detener'
+ let queue=[]
+ function next(){
+  if(token!==reading)return
+  while(!queue.length&&i<paragraphs.length)queue=sentences(paragraphs[i++].textContent).filter(x=>x.trim())
+  if(!queue.length)return silence()
+  const u=new SpeechSynthesisUtterance(queue.shift())
+  u.voice=voice;u.lang=voice.lang;u.onend=next
+  u.onerror=()=>{if(reading===token){silence();msg.textContent='La voz local no pudo leer el texto.'}}
+  token.current=u;synth.speak(u)
+ }
+ next()
+}
+window.addEventListener('pagehide',silence)
+
 const simplify=/^(?:cabe (?:destacar|señalar|resaltar)|es (?:importante|necesario) (?:mencionar|señalar|destacar)|conviene señalar) que ([a-záéíóúñ]+)$/iu
 const intro=String.raw`(?:cabe (?:destacar|señalar|resaltar)|es (?:importante|necesario) (?:mencionar|señalar|destacar)|conviene señalar) que [a-záéíóúñ]+`
 const re=new RegExp(String.raw`«[^»]*»|“[^”]*”|"[^"]*"|‘[^’]*’|\([^)]*\)|\[[^\]]*\]|https?://\S+|(?<!\p{L})(?:`+intro+'|'+Object.keys(rules).sort((a,b)=>b.length-a.length).join('|')+String.raw`)(?!\p{L})`,'giu')
@@ -81,6 +139,8 @@ let zip,xml,rows=[],original=false,nameDoc='',selected,busy=false
 const value=r=>r.parts.map(x=>typeof x==='string'?x:x.v).join('')
 function count(){let s=page.hidden?a.value:rows.map(value).join(' ');$('count').textContent=(s.match(/\S+/g)||[]).length+' palabras · Edición local';$('save').disabled=!s.trim()||busy;$('run').disabled=!s.trim()||busy}
 function draw(){
+ silence()
+ $('listen').hidden=false
  lastQuery='';$('hits').textContent=''
  $('search').hidden=false
  page.replaceChildren();let n=0
@@ -88,14 +148,27 @@ function draw(){
  if(original)p.textContent=r.s
  else for(let x of r.parts){if(typeof x==='string'){p.append(x);continue}
  let m=document.createElement('mark');m.textContent=x.v;m.title=x.old;m.tabIndex=0;m.className=x.old===x.v?'off':'';if(x.old!==x.v)n++
- m.onclick=()=>{selected={x,m};$('before').textContent=x.old;$('edit').value=x.v;dlg.showModal()};m.onkeydown=e=>{if(e.key==='Enter')m.click()};p.append(m)}
+ m.onclick=()=>{silence();selected={x,m};$('before').textContent=x.old;$('edit').value=x.v;dlg.returnValue='cancel';dlg.showModal()};m.onkeydown=e=>{if(e.key==='Enter')m.click()};p.append(m)}
  page.append(p)
- if(!original&&r.notes.length){let note=document.createElement('aside');note.textContent=r.notes.join(' ');page.append(note)}
+ if(!original&&!r.locked){
+  const hints=[...r.notes,...rhythm(value(r))]
+  if(hints.length){
+   const note=document.createElement('aside')
+   note.textContent=hints.join(' ')
+   if(!r.nodes||r.nodes.length===1){
+    const edit=document.createElement('button')
+    edit.textContent='Editar párrafo'
+    edit.onclick=()=>{silence();selected={r,x:{old:r.s}};$('before').textContent=r.s;$('edit').value=value(r);dlg.returnValue='cancel';dlg.showModal()}
+    note.append(edit)
+   }
+   page.append(note)
+  }
+ }
  }
  msg.textContent=original?'Original · Vista de texto':n?n+' cambios · Selecciona una marca para editarla':'Sin cambios pendientes según las reglas de estilo'
  $('toggle').textContent=original?'Ver revisión':'Ver original';count()
 }
-dlg.onclose=()=>{if(dlg.returnValue==='cancel')return;let {x}=selected;x.v=$('edit').value.trim()||x.old;let y=scrollY;draw();scrollTo(0,y)}
+dlg.onclose=()=>{if(dlg.returnValue==='cancel')return;let {x,r}=selected;x.v=$('edit').value.replace(/[\r\n]+/g,' ').trim()||x.old;if(r){x.i=0;r.parts=[x]}let y=scrollY;draw();scrollTo(0,y)}
 $('undo').onclick=()=>{$('edit').value=selected.x.old;dlg.close('undo')}
 $('toggle').onclick=()=>{original=!original;draw()}
 function review(){
@@ -103,6 +176,7 @@ function review(){
  let refs=false
  for(let r of rows){let pos=0;r.parts=[]
  if(/^\s*(?:\d+(?:\.\d+)*[.)]?\s+)?(referencias( bibliográficas)?|bibliografía)\s*:?\s*$/i.test(r.s))refs=true
+ r.locked=refs||r.skip||r.protected
  if(refs)r.notes=[]
  if(!refs&&!r.skip&&!r.protected)for(let m of r.s.matchAll(re)){let old=m[0],v=rules[old.toLowerCase()]
  const prefix=r.s.slice(0,m.index).trimEnd()
@@ -122,7 +196,7 @@ a.oninput=count
 $('run').onclick=()=>{rows=a.value.split('\n').map(s=>({s}));review()}
 $('demo').onclick=()=>{if(a.value&&!confirm('¿Sustituir el texto?'))return;a.value='En el presente estudio, se realizó un análisis de los datos con el objetivo de identificar diferencias entre los grupos.\n\nLos resultados obtenidos sugieren que el acceso a ordenadores y teléfonos móviles varía según la región (Pérez, 2024).';count()}
 const replaceOK=()=>!a.value&&!rows.length||confirm('¿Cerrar el documento actual sin guardar?')
-$('reset').onclick=()=>{if(replaceOK()){$('search').hidden=true;$('query').value='';$('hits').textContent='';a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Pega tu texto o arrastra un archivo .docx';count()}}
+$('reset').onclick=()=>{if(replaceOK()){silence();$('listen').hidden=true;$('search').hidden=true;$('query').value='';$('hits').textContent='';a.value='';rows=[];zip=xml=null;nameDoc='';$('title').textContent='Tu documento';a.hidden=$('demo').hidden=$('run').hidden=false;page.hidden=$('toggle').hidden=$('reset').hidden=true;msg.textContent='Pega tu texto o arrastra un archivo .docx';count()}}
 $('openDoc').onclick=()=>$('file').click()
 $('file').onchange=e=>{loadDoc(e.target.files[0]);e.target.value=''}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();loadDoc(e.dataTransfer.files[0])}
